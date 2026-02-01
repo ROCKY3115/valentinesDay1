@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>♡ For You ♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Playfair Display", serif;
+  background: linear-gradient(135deg, #ffd1dc, #fff7eb);
+  color: #8b0036;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#lock {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(20px);
+  background: rgba(255, 209, 220, 0.75);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99;
+}
+.diary {
+  background: white;
+  padding: 32px 26px;
+  border-radius: 28px;
+  width: 90%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+}
+.diary h1 {
+  font-family: "Great Vibes", cursive;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+.diary input {
+  width: 100%;
+  padding: 12px;
+  margin: 14px 0 8px;
+  border: none;
+  border-bottom: 2px dashed #ff9fc9;
+  font-size: 16px;
+  background: transparent;
+  outline: none;
+  color: #8b0036;
+}
+.diary input::placeholder { color: #ff9fc9; }
+.diary button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 18px;
+  border: none;
+  background: #ff8fb1;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.diary button:hover { background: #ff6f9c; }
+#lockMsg {
+  margin-top: 12px;
+  font-size: 14px;
+  min-height: 1.4em;
+}
+#content {
+  padding: 80px 16px 140px;
+}
+#front {
+  text-align: center;
+  margin-bottom: 16px;
+}
+#front h2 {
+  font-family: "Great Vibes", cursive;
+  font-size: 52px;
+  margin-bottom: 8px;
+}
+#febCounter, #nextDayCounter {
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.9;
+  margin-bottom: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.card {
+  perspective: 1200px;
+  cursor: pointer;
+}
+.inner {
+  width: 100%;
+  height: 240px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease;
+}
+.card.locked .inner {
+  filter: blur(3.5px);
+  pointer-events: none;
+}
+.card.open .inner {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  backface-visibility: hidden;
+  padding: 16px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.front {
+  background: #fff;
+  font-size: 22px;
+  font-weight: 600;
+}
+.back {
+  background: #fff7eb;
+  transform: rotateY(180deg);
+  font-size: 15px;
+  line-height: 1.45;
+}
+#music {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #ff9fc9;
+  border: none;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+#valentineOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 209, 220, 0.7);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+#valentineText {
+  font-family: "Great Vibes", cursive;
+  font-size: 54px;
+  color: #8b0036;
+  text-align: center;
+  padding: 30px;
+  animation: fadeIn 1.8s ease forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Lock screen -->
+<div id="lock">
+  <div class="diary">
+    <h1>Secret Diary 🎀</h1>
+    <input id="secretInput" placeholder="Something only we know…" autocomplete="off" />
+    <button onclick="unlock()">Open ♡</button>
+    <div id="lockMsg"></div>
+  </div>
+</div>
+
+<!-- Music control -->
+<audio id="bg" loop preload="auto">
+  <source src="https://cdn.chosic.com/wp-content/uploads/2021/07/Warm-Memories-Emotional-Inspiring-Piano.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+<button id="music" title="Play soothing music ♡">💿</button>
+
+<!-- Main content -->
+<div id="content"></div>
+
+<!-- Confetti -->
+<canvas id="confetti"></canvas>
+
+<!-- Valentine overlay -->
+<div id="valentineOverlay">
+  <div id="valentineText"></div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// CONFIG
+// ────────────────────────────────────────────────
+const TEST_MODE = false;
+const REDIRECT_URL = "https://rocky3115.github.io/valentine-website-2026/";
+const SECRET_MESSAGE = "guchu pls fuck me hard";
+
+const events = [
+  { date: "2026-02-07", name: "ROSE DAY", emoji: "🌹", msg: "Every rose reminds me of you." },
+  { date: "2026-02-08", name: "PROPOSE DAY", emoji: "💌", msg: "Loving you feels like the most natural decision I’ve ever made." },
+  { date: "2026-02-09", name: "CHOCOLATE DAY", emoji: "🍫", msg: "Unwrap slowly… the best parts are inside (shall I unfold? ahem)" },
+  { date: "2026-02-10", name: "TEDDY DAY", emoji: "🧸", msg: "Cuddle me like this teddy… but don’t stop there." },
+  { date: "2026-02-11", name: "PROMISE DAY", emoji: "🤍", msg: "I’m not going anywhere." },
+  { date: "2026-02-12", name: "HUG DAY", emoji: "🤗", msg: "Just a hug… unless you pull me closer." },
+  { date: "2026-02-13", name: "KISS DAY", emoji: "💋", msg: "One kiss is all it takes… and I won’t stop there." },
+  { date: "2026-02-14", name: "VALENTINE’S DAY", emoji: "💖", msg: "You are my favorite forever." },
+  { date: "2026-02-15", name: "SLAP DAY", emoji: "✨", msg: "A soft slap to remind you who drives you crazy." },
+  { date: "2026-02-16", name: "KICK DAY", emoji: "💫", msg: "Shall I spank one… harder??" },
+  { date: "2026-02-17", name: "PERFUME DAY", emoji: "🌸", msg: "Your scent stays with me." },
+  { date: "2026-02-18", name: "FLIRTING DAY", emoji: "😉", msg: "You know what you’re doing… come on babe, I’m pro at this." },
+  { date: "2026-02-19", name: "CONFESSION DAY", emoji: "💕", msg: "I choose you. Always." },
+  { date: "2026-02-20", name: "MISSING DAY", emoji: "🌙", msg: "Missing you feels like breathing—I don’t choose it." },
+  { date: "2026-02-21", name: "BREAKUP DAY", emoji: "♾️", msg: "You’re stuck with me… and I’m not sorry. Breakup ra bhablu baele bhi I’ll tear your bra & panties and make you nagluuu~" }
+];
+
+// ────────────────────────────────────────────────
+// HELPERS
+// ────────────────────────────────────────────────
+function getToday() {
+  return new Date().toISOString().split("T")[0];
+}
+
+// ────────────────────────────────────────────────
+// UNLOCK + INIT
+// ────────────────────────────────────────────────
+function unlock() {
+  const input = document.getElementById("secretInput").value.trim().toLowerCase();
+  const msgEl = document.getElementById("lockMsg");
+  if (input !== SECRET_MESSAGE.toLowerCase()) {
+    msgEl.innerText = "Try again 💗";
+    return;
+  }
+  document.getElementById("lock").style.display = "none";
+  renderFront();
+  renderCounters();
+  renderCards();
+  logic();
+  startConfetti("normal");
+}
+
+// ────────────────────────────────────────────────
+// RENDER HEADER + COUNTERS
+// ────────────────────────────────────────────────
+function renderFront() {
+  document.getElementById("content").innerHTML = `
+    <div id="front">
+      <h2 id="dayTitle"></h2>
+    </div>
+    <div id="febCounter"></div>
+    <div id="nextDayCounter"></div>
+  `;
+}
+
+function renderCounters() {
+  const febCounter = document.getElementById("febCounter");
+  const nextDayCounter = document.getElementById("nextDayCounter");
+  setInterval(() => {
+    const today = new Date(getToday() + "T00:00:00");
+    const febStart = new Date(today.getFullYear(), 1, 1);
+    const day = Math.floor((today - febStart) / (1000 * 60 * 60 * 24)) + 1;
+    febCounter.innerText = `Day ${day} of our February story 💗`;
+
+    const now = new Date();
+    const next = new Date(today);
+    next.setDate(today.getDate() + 1);
+    const diff = next - now;
+    if (diff > 0) {
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      nextDayCounter.innerText = `⏳ Next surprise in ${h}h ${m}m ${s}s`;
+    } else {
+      nextDayCounter.innerText = "A new day has begun ♡";
+    }
+  }, 1000);
+}
+
+// ────────────────────────────────────────────────
+// CARDS
+// ────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  events.forEach(e => {
+    const card = document.createElement("div");
+    card.className = "card locked";
+    card.dataset.date = e.date;
+    card.innerHTML = `
+      <div class="inner">
+        <div class="face front">${e.name}</div>
+        <div class="face back">${e.emoji}<br>${e.msg}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      if (!card.classList.contains("locked")) {
+        card.classList.toggle("open");
+      }
+    };
+    grid.appendChild(card);
+  });
+  document.getElementById("content").appendChild(grid);
+}
+
+function logic() {
+  const today = getToday();
+  const eventToday = events.find(x => x.date === today);
+  if (eventToday) {
+    document.getElementById("dayTitle").innerText = `Happy ${eventToday.name} Babe ${eventToday.emoji}`;
+    if (eventToday.name.includes("VALENTINE")) {
+      startValentine();
+    }
+  }
+  document.querySelectorAll(".card").forEach(card => {
+    if (card.dataset.date <= today) {
+      card.classList.remove("locked");
+    }
+  });
+}
+
+// ────────────────────────────────────────────────
+// CONFETTI
+// ────────────────────────────────────────────────
+function startConfetti(mode = "normal") {
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+  window.addEventListener("resize", () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  });
+  const count = mode === "valentine" ? 380 : 140;
+  const speed = mode === "valentine" ? 5 : 2.2;
+  const particles = Array.from({ length: count }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h - h,
+    d: Math.random() * speed + 1,
+    c: ["#ff9fc9", "#ff6f9c", "#fff7eb", "#8b0036"][Math.floor(Math.random() * 4)]
+  }));
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => {
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, 5, 5);
+      p.y += p.d;
+      if (p.y > h) p.y = -10;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ────────────────────────────────────────────────
+// VALENTINE SPECIAL
+// ────────────────────────────────────────────────
+function startValentine() {
+  const overlay = document.getElementById("valentineOverlay");
+  const textEl = document.getElementById("valentineText");
+  overlay.style.display = "flex";
+  startConfetti("valentine");
+  const messages = [
+    "Fasten your seatbelts 💫",
+    "Something unforgettable is coming ❤️",
+    "No turning back now…",
+    "Hold my hand tight 💕"
+  ];
+  let i = 0;
+  textEl.innerText = messages[0];
+  const interval = setInterval(() => {
+    i++;
+    if (i < messages.length) {
+      textEl.innerText = messages[i];
+    } else {
+      clearInterval(interval);
+      setTimeout(() => {
+        window.location.href = REDIRECT_URL;
+      }, 2800);
+    }
+  }, 2600);
+}
+
+// ────────────────────────────────────────────────
+// MUSIC TOGGLE
+// ────────────────────────────────────────────────
+const audio = document.getElementById("bg");
+const musicBtn = document.getElementById("music");
+audio.volume = 0.4; // gentle volume
+
+musicBtn.onclick = () => {
+  if (audio.paused || audio.ended) {
+    const playPromise = audio.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(err => {
+        console.log("Play prevented (normal on first load):", err);
+      });
+    }
+    musicBtn.textContent = "🎵";
+    musicBtn.title = "Pause music ♡";
+  } else {
+    audio.pause();
+    musicBtn.textContent = "💿";
+    musicBtn.title = "Play soothing music ♡";
+  }
+};
+</script>
+</body>
+</html>
